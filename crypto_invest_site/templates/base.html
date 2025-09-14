@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}Crypto Invest{% endblock %} | CryptoInvest</title>
+  <meta name="description" content="CryptoInvest - Invest in cryptocurrencies with confidence. Track your portfolio, explore plans, and get the latest insights.">
+  <meta name="keywords" content="crypto, invest, bitcoin, ethereum, portfolio, plans, dashboard">
+  <meta name="author" content="CryptoInvest Team">
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.url_root }}">
+  <meta property="og:title" content="{{ title if title else 'Crypto Invest' }}">
+  <meta property="og:description" content="CryptoInvest - Invest in cryptocurrencies with confidence. Track your portfolio, explore plans, and get the latest insights.">
+  <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png') }}">
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="{{ request.url_root }}">
+  <meta name="twitter:title" content="{{ title if title else 'Crypto Invest' }}">
+  <meta name="twitter:description" content="CryptoInvest - Invest in cryptocurrencies with confidence. Track your portfolio, explore plans, and get the latest insights.">
+  <meta name="twitter:image" content="{{ url_for('static', filename='img/og-image.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_styles %}{% endblock %}
+</head>
+<body>
+  <div id="loading-spinner" class="loading-spinner" style="display:none;">
+    <div class="spinner"></div>
+  </div>
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden;background:#222;color:#fff;padding:8px;z-index:1000;">Skip to main content</a>
+  {% block site_alert %}{% endblock %}
+  <header class="site-header">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:1.5em;flex-wrap:wrap;min-height:60px;">
+        <a href="{{ url_for('index') }}" class="brand" style="font-size:1.5em;font-weight:700;color:var(--accent);text-decoration:none;letter-spacing:-1px;display:flex;align-items:center;gap:0.5em;">
+          <img src="{{ url_for('static', filename='img/hero-crypto.svg') }}" alt="CryptoInvest logo" style="height:1.5em;width:auto;vertical-align:middle;">
+          CryptoInvest
+        </a>
+      <button class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu" style="margin-left:auto;">
+        <span class="hamburger" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation" style="display:flex;align-items:center;gap:1.2em;flex-wrap:wrap;">
+        <a href="{{ url_for('plans') }}">Plans</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('faq') }}">FAQ</a>
+        <a href="{{ url_for('contact') }}">Contact</a>
+        {% if current_user is defined and current_user.is_authenticated %}
+          <a href="{{ url_for('profile') }}">Profile</a>
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a href="{{ url_for('signup') }}">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">
+          {% for m in messages %}
+            <div class="flash-item">{{ m }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    <header class="page-title" style="margin:2em 0 1.5em 0;">
+      <h1 style="font-size:2.2em;font-weight:700;color:var(--accent);margin:0;">{% block page_title %}{% endblock %}</h1>
+    </header>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <p>© CryptoInvest - Demo site. Not financial advice.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="Twitter"><img src="{{ url_for('static', filename='img/twitter.svg') }}" alt="Twitter" /></a>
+          <a href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><img src="{{ url_for('static', filename='img/facebook.svg') }}" alt="Facebook" /></a>
+          <a href="mailto:info@cryptoinvest.com" aria-label="Email"><img src="{{ url_for('static', filename='img/email.svg') }}" alt="Email" /></a>
+        </div>
+        <div class="footer-contact">
+          <p>Contact: <a href="mailto:info@cryptoinvest.com">info@cryptoinvest.com</a></p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button id="back-to-top" class="back-to-top" aria-label="Back to top" style="display:none;">↑</button>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+  <script>
+    // Back to top button logic
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 200) {
+        backToTopBtn.style.display = 'block';
+      } else {
+        backToTopBtn.style.display = 'none';
+      }
+    });
+    backToTopBtn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>

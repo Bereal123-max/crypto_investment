@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-header" style="margin-bottom:2em;">
+  <h2>Welcome, {{ current_user.username if current_user.is_authenticated else 'Investor' }}!</h2>
+                &mdash;
+    <div class="widget-value">{{ portfolio.total_invested }}</div>
+  </div>
+  <div class="dashboard-widget" aria-label="Portfolio Balance">
+    <div class="widget-label">Portfolio Balance</div>
+    <div class="widget-value">{{ portfolio.balance }}</div>
+  </div>
+  <div class="dashboard-widget" aria-label="Profit or Loss">
+    <div class="widget-label">Profit/Loss</div>
+    <div class="widget-value {{ 'positive' if portfolio.profit_loss >= 0 else 'negative' }}">{{ portfolio.profit_loss }}</div>
+  </div>
+  <div class="dashboard-widget" aria-label="Last Update">
+    <div class="widget-label">Last Update</div>
+    <div class="widget-value">{{ portfolio.last_update }}</div>
+  </div>
+  <div class="dashboard-widget" aria-label="Active Plan">
+    <div class="widget-label">Active Plan</div>
+    <div class="widget-value">Growth</div>
+    <div class="widget-meta" style="font-size:0.95em;color:#888;">Next payout: 2025-09-30</div>
+  </div>
+  <div class="dashboard-widget" aria-label="Risk Score">
+    <div class="widget-label">Risk Score</div>
+    <div class="widget-value">Moderate</div>
+  </div>
+</div>
+
+<div class="dashboard-chart" style="margin:2em 0;">
+  <h4>Portfolio Value Over Time</h4>
+  <div id="portfolio-chart" style="height:250px;background:#f8f8f8;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;">
+    <span style="color:#888;">[Interactive chart coming soon]</span>
+  </div>
+  <div class="performance-breakdown" style="margin-top:1em;">
+    <strong>Performance:</strong>
+    <ul style="display:flex;gap:18px;list-style:none;padding:0;">
+      {% for p in portfolio.performance %}
+        <li><span style="font-weight:600;">{{ p.label }}</span>: <span style="color:#38a169;">{{ p.value }}%</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="dashboard-allocation" style="margin-bottom:2em;">
+  <h4>Asset Allocation</h4>
+  <table class="holdings" aria-label="Asset Allocation Table">
+    <tr>
+      <th>Symbol</th>
+      <th>Amount</th>
+      <th>Value</th>
+      <th>% Allocation</th>
+      <th>Cost Basis</th>
+      <th>Gain/Loss</th>
+    </tr>
+    {% set total_value = 12345.67 %} {# Demo value, replace with real sum if available #}
+    {% for h in portfolio.holdings %}
+      {% set val = h.value.replace('$','').replace(',','')|float %}
+      {% set pct = (val / total_value * 100) | round(1) %}
+      {% set gain_color = '#38a169' if pct > 33 else '#e6b800' %}
+      <tr>
+        <td>{{ h.symbol }}</td>
+        <td>{{ h.amount }}</td>
+        <td>{{ h.value }}</td>
+        <td>{{ pct }}%</td>
+        <td>${{ (val * 0.9) | round(2) }}</td>
+        <td class="{% if pct > 33 %}gain-positive{% else %}gain-warning{% endif %}">${{ (val - val*0.9) | round(2) }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="dashboard-active-plan" style="margin-bottom:2em;">
+  <h4>Your Active Plan</h4>
+  {% if investments|length > 0 %}
+    {% set active = investments[0] %}
+    <div class="plan-card" style="max-width:400px;">
+      <h3>{{ active.plan_name }}</h3>
+      <p class="price">Min: ${{ active.amount|round(2) }}</p>
+      <p class="roi">8% monthly</p>
+      <p><strong>Duration:</strong> 90 days</p>
+      <ul class="plan-features">
+        <li>Portfolio rebalancing</li>
+        <li>Priority support</li>
+        <li>Monthly reports</li>
+      </ul>
+      <div class="plan-actions" style="margin-top:1em;display:flex;gap:8px;">
+        <button class="btn">Upgrade</button>
+        <button class="btn btn-secondary">Withdraw</button>
+        <button class="btn btn-secondary">Reinvest</button>
+      </div>
+    </div>
+  {% else %}
+    <div style="color:#888;font-size:1.1em;">No active plan yet. Make a deposit to activate a plan.</div>
+  {% endif %}
+</div>
+
+<div class="dashboard-notifications" style="margin-bottom:2em;">
+  <h4>Notifications</h4>
+  <ul style="list-style:none;padding:0;">
+    {% for n in notifications %}
+      <li style="margin-bottom:0.5em;display:flex;align-items:center;gap:8px;">
+        <span aria-label="Notification" style="color:#2b6cb0;font-size:1.2em;">🔔</span>
+        <span>{{ n.message }}</span>
+        <span style="color:#888;font-size:0.95em;">({{ n.date }})</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="dashboard-transactions" style="margin-bottom:2em;">
+  <h4>Recent Transactions</h4>
+  <table class="transactions" aria-label="Recent Transactions">
+    <tr>
+      <th>Date</th>
+      <th>Type</th>
+      <th>Amount</th>
+      <th>Status</th>
+    </tr>
+    {% for t in transactions %}
+      <tr>
+        <td>{{ t.date }}</td>
+        <td>{{ t.type }}</td>
+        <td>{{ t.amount }}</td>
+        <td>
+          {% if t.status == 'Completed' %}
+            <span style="color:#38a169;font-weight:600;">✔ {{ t.status }}</span>
+          {% elif t.status == 'Pending' %}
+            <span style="color:#e6b800;font-weight:600;">⏳ {{ t.status }}</span>
+          {% else %}
+            <span>{{ t.status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" style="text-align:center;color:#888;">No recent transactions</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<!-- Old panels removed; see new detailed sections above -->
+{% endblock %}
+{% block extra_scripts %}
+<script>
+// Holdings filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+  var filter = document.getElementById('holdings-filter');
+  var table = document.getElementById('holdings-table');
+  if (filter && table) {
+    filter.addEventListener('input', function() {
+      var val = filter.value.toLowerCase();
+      Array.from(table.rows).forEach(function(row, i) {
+        if (i === 0) return; // skip header
+        var symbol = row.cells[0].textContent.toLowerCase();
+        row.style.display = symbol.includes(val) ? '' : 'none';
+      });
+    });
+  }
+});
+</script>
+{% endblock %}

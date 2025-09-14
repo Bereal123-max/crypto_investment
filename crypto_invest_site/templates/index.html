@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero" style="display:flex;align-items:center;gap:2.5em;margin-bottom:2.5em;flex-wrap:wrap;">
+  <div style="flex:1;min-width:260px;">
+    <h1 style="font-size:2.5em;font-weight:800;color:var(--accent);margin-bottom:0.3em;">Invest Smarter in Crypto</h1>
+    <p style="font-size:1.2em;max-width:420px;line-height:1.6;">Choose a plan, track your portfolio, and learn. Built for safety, transparency, and growth.</p>
+    <a class="btn" href="{{ url_for('plans') }}" style="margin-top:1.2em;">View Plans</a>
+  </div>
+  <div style="flex:1;min-width:260px;text-align:center;">
+    <img src="{{ url_for('static', filename='img/hero-crypto.svg') }}" alt="Crypto investment illustration" style="max-width:320px;width:100%;height:auto;">
+  </div>
+</section>
+
+<section class="cta" aria-label="Get Started" style="margin-bottom:2.5em;display:flex;align-items:center;gap:2em;flex-wrap:wrap;">
+  <div style="flex:1;min-width:220px;">
+    <h2 style="font-size:2em;font-weight:700;margin-bottom:0.3em;">Ready to start your crypto journey?</h2>
+    <a class="btn btn-primary" href="{{ url_for('signup') }}" style="margin-right:1em;">Sign Up Free</a>
+    <a class="btn btn-secondary" href="{{ url_for('login') }}">Log In</a>
+  </div>
+  <div style="flex:1;min-width:220px;text-align:center;">
+    <img src="{{ url_for('static', filename='img/dashboard-illustration.svg') }}" alt="Dashboard illustration" style="max-width:220px;width:100%;height:auto;">
+  </div>
+</section>
+</section>
+
+<section class="features" style="margin-bottom:2.5em;display:flex;gap:2em;flex-wrap:wrap;align-items:center;">
+  <div style="flex:1;min-width:220px;text-align:center;">
+    <img src="{{ url_for('static', filename='img/faq-illustration.svg') }}" alt="Features illustration" style="max-width:180px;width:100%;height:auto;">
+  </div>
+  <div style="flex:2;min-width:220px;display:flex;gap:2em;flex-wrap:wrap;">
+    <div class="feature" aria-label="Automated Strategies">
+      <h3>Automated Strategies</h3>
+      <p>Pre-built strategies tailored to your risk profile for hands-off investing.</p>
+    </div>
+    <div class="feature" aria-label="Portfolio Dashboard">
+      <h3>Portfolio Dashboard</h3>
+      <p>Real-time balances, performance charts, and detailed analytics.</p>
+    </div>
+    <div class="feature" aria-label="Education">
+      <h3>Education</h3>
+      <p>Guides, reports, and market analysis for all members.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+// FAQ preview accordion
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.faq-preview .faq-question').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+      var ans = document.getElementById(btn.getAttribute('aria-controls'));
+      if (ans) ans.style.display = expanded ? 'none' : 'block';
+    });
+    btn.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') btn.click();
+    });
+  });
+
+  // Back to top button
+  var backToTop = document.createElement('button');
+  backToTop.id = 'index-back-to-top';
+  backToTop.className = 'back-to-top';
+  backToTop.textContent = '↑';
+  backToTop.title = 'Back to top';
+  backToTop.style.display = 'none';
+  backToTop.style.position = 'fixed';
+  backToTop.style.bottom = '2em';
+  backToTop.style.right = '2em';
+  backToTop.style.zIndex = '1000';
+  document.body.appendChild(backToTop);
+  window.addEventListener('scroll', function() {
+    backToTop.style.display = window.scrollY > 300 ? 'block' : 'none';
+  });
+  backToTop.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+</script>
+{% endblock %}
+<section class="testimonials" aria-label="User Testimonials">
+  <h2>What Our Users Say</h2>
+  <div class="testimonial-list">
+    <div class="testimonial">
+      <p>“CryptoInvest made it easy to diversify and track my crypto portfolio. The dashboard is fantastic!”</p>
+      <span class="testimonial-user">— Alex T.</span>
+    </div>
+    <div class="testimonial">
+      <p>“The automated strategies helped me invest with confidence, even as a beginner.”</p>
+      <span class="testimonial-user">— Priya S.</span>
+    </div>
+    <div class="testimonial">
+      <p>“I love the educational resources and transparent reporting. Highly recommended!”</p>
+      <span class="testimonial-user">— Jordan M.</span>
+    </div>
+  </div>
+</section>
+
+<section class="news" aria-label="Latest News">
+  <h2>Latest News</h2>
+  <div class="news-list">
+    {% for post in latest_posts %}
+      <div class="news-item">
+        <h4><a href="{{ url_for('blog_post', post_id=post.id) }}">{{ post.title }}</a></h4>
+        <p class="news-meta">{{ post.date }} | {{ post.author }}</p>
+        <p>{{ post.summary }}</p>
+      </div>
+    {% else %}
+      <div class="news-item"><p>No news yet. Check back soon!</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="plans-preview" aria-label="Plans Preview">
+  <h2>Our Plans</h2>
+  <div class="plans-list">
+    <div class="plan">
+      <h4>Starter</h4>
+      <p>Perfect for beginners. Low fees, simple strategies.</p>
+      <span class="plan-price">$0/mo</span>
+    </div>
+    <div class="plan">
+      <h4>Pro</h4>
+      <p>Advanced analytics, more strategies, priority support.</p>
+      <span class="plan-price">$19/mo</span>
+    </div>
+    <div class="plan">
+      <h4>Elite</h4>
+      <p>All features, custom strategies, dedicated advisor.</p>
+      <span class="plan-price">$49/mo</span>
+    </div>
+  </div>
+  <a class="btn" href="{{ url_for('plans') }}">See All Plans</a>
+</section>
+
+<section class="faq-preview" aria-label="FAQ Preview">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list" id="faq-preview-list">
+    {% for f in faqs_preview %}
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-preview-{{ loop.index }}" id="faq-question-preview-{{ loop.index }}">{{ f.q }}</button>
+        <div class="faq-answer" id="faq-answer-preview-{{ loop.index }}" role="region" aria-labelledby="faq-question-preview-{{ loop.index }}" style="display:none;">
+          <p>{{ f.a }}</p>
+        </div>
+      </div>
+    {% else %}
+      <div class="faq-item"><p>No FAQs yet. See our <a href="{{ url_for('faq') }}">full FAQ</a>.</p></div>
+    {% endfor %}
+  </div>
+  <a class="btn" href="{{ url_for('faq') }}">See All FAQs</a>
+</section>
+
+<section class="partners" aria-label="Our Partners">
+  <h2>Trusted By</h2>
+  <div class="partners-list">
+    <img src="{{ url_for('static', filename='img/partner1.png') }}" alt="Partner 1" class="partner-logo" />
+    <img src="{{ url_for('static', filename='img/partner2.png') }}" alt="Partner 2" class="partner-logo" />
+    <img src="{{ url_for('static', filename='img/partner3.png') }}" alt="Partner 3" class="partner-logo" />
+    <!-- Add more partner logos as needed -->
+  </div>
+</section>
+
+<section class="newsletter" aria-label="Subscribe to Newsletter">
+  <h2>Stay Updated</h2>
+  <form method="post" action="{{ url_for('subscribe') }}" class="newsletter-form">
+    <label for="newsletter-email">Email:
+      <input type="email" id="newsletter-email" name="email" required placeholder="you@email.com" aria-label="Email address">
+    </label>
+    <button class="btn" type="submit">Subscribe</button>
+  </form>
+  {% if subscription_message %}
+    <div class="newsletter-message" aria-live="polite">{{ subscription_message }}</div>
+  {% endif %}
+</section>
+</section>

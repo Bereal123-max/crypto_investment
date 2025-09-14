@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:1.5em;margin-bottom:1.5em;flex-wrap:wrap;">
+  <img src="{{ url_for('static', filename='img/faq-illustration.svg') }}" alt="FAQ illustration" style="max-width:120px;width:100%;height:auto;">
+  <h2 style="font-size:2em;font-weight:700;margin-bottom:0;">FAQ</h2>
+</div>
+<input type="text" id="faq-filter" class="faq-filter" placeholder="Search FAQs..." aria-label="Search FAQs" style="margin-bottom:0.5em;width:100%;max-width:400px;">
+<select id="faq-category-filter" class="faq-category-filter" aria-label="Filter by category" style="margin-bottom:1em;max-width:200px;">
+  <option value="">All Categories</option>
+  {% for cat in faq_categories %}
+    <option value="{{ cat }}">{{ cat }}</option>
+  {% endfor %}
+</select>
+<div class="faqs" id="faqs-list">
+  {% for f in faqs %}
+    <div class="faq-item" data-categories="{{ f.categories|join(',') }}">
+      <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" id="faq-question-{{ loop.index }}">{{ f.q }}</button>
+  <div class="faq-answer" id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-question-{{ loop.index }}" aria-live="polite" style="display:none;">
+        <p>{{ f.a }}</p>
+      </div>
+      {% if f.categories %}
+        <div class="faq-tags">
+          {% for tag in f.categories %}
+            <span class="faq-tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<div style="margin-top:2em;text-align:center;">
+  <a href="{{ url_for('contact') }}" class="btn">Submit a Question</a>
+</div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+// FAQ accordion and filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+  // Back to top button
+  var backToTop = document.createElement('button');
+  backToTop.id = 'faq-back-to-top';
+  backToTop.className = 'back-to-top';
+  backToTop.textContent = '↑';
+  backToTop.title = 'Back to top';
+  backToTop.style.display = 'none';
+  backToTop.style.position = 'fixed';
+  backToTop.style.bottom = '2em';
+  backToTop.style.right = '2em';
+  backToTop.style.zIndex = '1000';
+  document.body.appendChild(backToTop);
+  window.addEventListener('scroll', function() {
+    backToTop.style.display = window.scrollY > 300 ? 'block' : 'none';
+  });
+  backToTop.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  // Accordion
+  document.querySelectorAll('.faq-question').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+      var ans = document.getElementById(btn.getAttribute('aria-controls'));
+      if (ans) ans.style.display = expanded ? 'none' : 'block';
+    });
+    btn.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') btn.click();
+    });
+  });
+  // Filter by text
+  var filter = document.getElementById('faq-filter');
+  var faqs = document.querySelectorAll('.faq-item');
+  if (filter) {
+    filter.addEventListener('input', function() {
+      var val = filter.value.toLowerCase();
+      faqs.forEach(function(item) {
+        var q = item.querySelector('.faq-question').textContent.toLowerCase();
+        var a = item.querySelector('.faq-answer').textContent.toLowerCase();
+        item.style.display = (q.includes(val) || a.includes(val)) ? '' : 'none';
+      });
+    });
+  }
+  // Filter by category
+  var catFilter = document.getElementById('faq-category-filter');
+  if (catFilter) {
+    catFilter.addEventListener('change', function() {
+      var val = catFilter.value;
+      faqs.forEach(function(item) {
+        var cats = item.getAttribute('data-categories') || '';
+        item.style.display = (!val || cats.includes(val)) ? '' : 'none';
+      });
+      if (filter) filter.dispatchEvent(new Event('input'));
+    });
+  }
+});
+</script>
+{% endblock %}

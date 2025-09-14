@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="container" style="max-width:600px;margin:2em auto 0 auto;">
+  <div style="text-align:center;margin-bottom:1.5em;">
+    <img src="{{ url_for('static', filename='img/profile-illustration.svg') }}" alt="Profile illustration" style="max-width:120px;width:100%;height:auto;">
+  </div>
+  <h2>Account Profile</h2>
+  <div class="profile-info" style="background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(43,108,176,0.08);padding:2em 2em 1.5em 2em;margin-bottom:2em;">
+    <h3 style="margin-top:0;">Personal Information</h3>
+    <table style="width:100%;margin-bottom:1em;">
+      <tr><td><strong>Username:</strong></td><td>{{ current_user.username }}</td></tr>
+      <tr><td><strong>Email:</strong></td><td>{{ current_user.email }}</td></tr>
+      <tr><td><strong>Account Type:</strong></td><td>Standard</td></tr>
+      <tr><td><strong>Join Date:</strong></td><td>2025-01-01</td></tr>
+      <tr><td><strong>Last Login:</strong></td><td>2025-09-13 10:00 UTC</td></tr>
+      <tr><td><strong>Status:</strong></td><td><span style="color:#38a169;font-weight:600;">Active</span></td></tr>
+    </table>
+    <h3>Investment Overview</h3>
+    <table style="width:100%;margin-bottom:1em;">
+      <tr><td><strong>Active Plan:</strong></td><td>Growth</td></tr>
+      <tr><td><strong>Plan Start:</strong></td><td>2025-07-01</td></tr>
+      <tr><td><strong>Plan End:</strong></td><td>2025-09-30</td></tr>
+      <tr><td><strong>Portfolio Balance:</strong></td><td>$12,345.67</td></tr>
+      <tr><td><strong>Total Invested:</strong></td><td>$10,000.00</td></tr>
+      <tr><td><strong>Profit/Loss:</strong></td><td style="color:#38a169;">$2,345.67</td></tr>
+      <tr><td><strong>Risk Score:</strong></td><td>Moderate</td></tr>
+    </table>
+    <h3>Security</h3>
+    <ul style="margin-bottom:1em;">
+      <li>Password last changed: 2025-08-01</li>
+      <li>2FA: 
+        {% if twofa_enabled %}
+          <span style="color:#38a169;font-weight:600;">Enabled</span>
+        {% else %}
+          <span style="color:#e53e3e;">Disabled</span>
+        {% endif %}
+      </li>
+      <li>Account recovery email: {{ current_user.email }}</li>
+    </ul>
+    <div style="margin-bottom:1em;">
+      {% if twofa_enabled %}
+        <form method="post" action="{{ url_for('profile') }}" style="display:inline;">
+          <input type="hidden" name="action" value="disable_2fa">
+          <button type="submit" class="btn btn-secondary">Disable 2FA</button>
+        </form>
+        <div style="margin-top:1.2em;color:#2b6cb0;font-size:1em;">
+          <strong>Email-based 2FA is enabled.</strong><br>
+          You will receive a verification code by email each time you log in.
+        </div>
+      {% else %}
+        <form method="post" action="{{ url_for('profile') }}" style="display:inline;">
+          <input type="hidden" name="action" value="enable_2fa">
+          <button type="submit" class="btn">Enable 2FA</button>
+        </form>
+        <div style="margin-top:1.2em;color:#888;font-size:1em;">
+          <strong>Protect your account with email 2FA.</strong><br>
+          When enabled, you will receive a verification code by email on login.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="profile-actions" style="background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(43,108,176,0.08);padding:2em 2em 1.5em 2em;">
+    <h3>Change Email</h3>
+    <form method="post" action="{{ url_for('profile') }}" style="margin-bottom:2em;">
+      <input type="hidden" name="action" value="change_email">
+      <label for="new_email">New Email</label>
+      <input type="email" name="new_email" id="new_email" required maxlength="64">
+      <button type="submit" class="btn">Change Email</button>
+    </form>
+    <h3>Change Password</h3>
+    <form method="post" action="{{ url_for('profile') }}" style="margin-bottom:2em;">
+      <input type="hidden" name="action" value="change_password">
+      <label for="current_password">Current Password</label>
+      <input type="password" name="current_password" id="current_password" required minlength="6">
+      <label for="new_password">New Password</label>
+      <input type="password" name="new_password" id="new_password" required minlength="6">
+      <label for="new_password2">Confirm New Password</label>
+      <input type="password" name="new_password2" id="new_password2" required minlength="6">
+      <button type="submit" class="btn">Change Password</button>
+    </form>
+    <h3>Delete Account</h3>
+    <form method="post" action="{{ url_for('profile') }}" onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.');">
+      <input type="hidden" name="action" value="delete_account">
+      <button type="submit" class="btn" style="background:#e53e3e;">Delete Account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

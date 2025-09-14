@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Confirm Signup{% endblock %}
+{% block content %}
+<div class="container" style="max-width:420px;margin:2.5em auto 0 auto;">
+  <div style="text-align:center;margin-bottom:1.5em;">
+    <img src="{{ url_for('static', filename='img/hero-crypto.svg') }}" alt="Email confirmation illustration" style="max-width:120px;width:100%;height:auto;">
+  </div>
+  <div class="auth-card" style="background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(43,108,176,0.10);padding:2.5em 2.2em 2.2em 2.2em;">
+    <h2 style="margin:0 0 0.7em 0;font-weight:700;color:var(--accent);letter-spacing:-1px;text-align:center;">Email Confirmation</h2>
+    <p style="color:#666;margin:0 0 1.2em 0;font-size:1.08em;line-height:1.5;text-align:center;">Enter the 6-digit code sent to your email address to complete your signup.</p>
+    <form method="post" class="confirm-form" autocomplete="off" style="margin-top:0;display:flex;flex-direction:column;gap:1.1em;">
+      <label for="code" style="margin-bottom:0.2em;">Confirmation Code</label>
+      <input type="text" name="code" id="code" required pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit code" style="width:100%;">
+      <div class="form-actions" style="margin-top:1em;">
+        <button type="submit" class="btn" style="width:100%;font-size:1.1em;">Confirm Signup</button>
+      </div>
+      <div class="form-help" style="margin-top:1em;text-align:center;">
+        Didn't get the code? <a href="{{ url_for('signup') }}">Start over</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

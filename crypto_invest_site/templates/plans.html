@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="plans-marketing" style="margin-bottom:2.5em;display:flex;align-items:center;gap:2.5em;flex-wrap:wrap;">
+  <div style="flex:1;min-width:260px;">
+    <h1 style="font-size:2.2em;font-weight:700;color:var(--accent);margin-bottom:0.3em;">Find Your Perfect Crypto Investment Plan</h1>
+    <p style="font-size:1.15em;max-width:700px;line-height:1.6;">
+      Whether you're just starting out or looking to maximize your returns, our plans are designed for every type of investor. Compare features, risk levels, and benefits to choose the plan that fits your goals. <strong>Diversify, automate, and grow your portfolio with confidence.</strong>
+    </p>
+    <ul style="margin:1.5em 0 0 1.5em;font-size:1.05em;">
+      <li><strong>Starter:</strong> Low minimum, no lockup, perfect for beginners.</li>
+      <li><strong>Growth:</strong> Diversified altcoins, rebalancing, and monthly reports for steady growth.</li>
+      <li><strong>Pro:</strong> Advanced analytics, personal manager, and active trading for experienced investors.</li>
+    </ul>
+    <div style="margin-top:1.5em;background:#f0f8ff;padding:1.2em 1.5em;border-radius:10px;max-width:700px;">
+      <strong>Marketing Tip:</strong> <span style="color:#2b6cb0;">Highlight your unique value proposition! Use testimonials, clear ROI, and transparent fees to build trust. Offer a risk-free trial or educational content to convert hesitant users.</span>
+    </div>
+  </div>
+  <div style="flex:1;min-width:260px;text-align:center;">
+    <img src="{{ url_for('static', filename='img/hero-crypto.svg') }}" alt="Crypto plans illustration" style="max-width:320px;width:100%;height:auto;">
+  </div>
+</section>
+<h2 style="margin-bottom:0.5em;display:flex;align-items:center;gap:1em;">
+  <img src="{{ url_for('static', filename='img/dashboard-illustration.svg') }}" alt="Plans dashboard illustration" style="max-width:48px;width:100%;height:auto;vertical-align:middle;">
+  Investment Plans
+</h2>
+<div class="plans-filter" style="margin-bottom:1.5em;display:flex;align-items:center;gap:1em;">
+  <label for="plans-sort">Sort by:</label>
+  <select id="plans-sort" aria-label="Sort plans">
+    <option value="default">Default</option>
+    <option value="min">Minimum Investment</option>
+    <option value="roi">ROI</option>
+    <option value="duration">Duration</option>
+  </select>
+</div>
+
+<h3>Compare Plans</h3>
+<div class="plans-comparison" style="overflow-x:auto;margin-bottom:2em;">
+  <table class="plans-table" aria-label="Plans Comparison Table">
+    <tr>
+      <th scope="col">Plan</th>
+      <th scope="col">Min Investment</th>
+      <th scope="col">ROI</th>
+      <th scope="col">Duration</th>
+      <th scope="col">Withdrawals</th>
+      <th scope="col">Support</th>
+      <th scope="col">Explanation</th>
+    </tr>
+    {% for p in plans %}
+    <tr>
+      <td>{{ p.name }}</td>
+      <td>{{ p.min }}</td>
+      <td>{{ p.roi }}</td>
+      <td>{{ p.duration }}</td>
+      <td>{{ p.withdrawals }}</td>
+      <td>{{ p.support }}</td>
+      <td style="max-width:320px;white-space:normal;">{{ p.explanation or p.desc }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="plans" style="margin-bottom:2.5em;">
+  {% for p in plans %}
+    <div class="plan-card" aria-label="{{ p.name }} plan details" style="border:2px solid #e2e8f0;box-shadow:0 2px 8px rgba(43,108,176,0.07);padding:1.5em 1.2em 1.2em 1.2em;margin-bottom:1.5em;">
+      <h3 style="font-size:1.4em;color:var(--accent);margin-top:0;">{{ p.name }}</h3>
+      <p class="price" style="font-size:1.1em;"><strong>Min:</strong> {{ p.min }}</p>
+      <p class="roi" style="font-size:1.1em;"><strong>ROI:</strong> {{ p.roi }}</p>
+      <p><strong>Duration:</strong> {{ p.duration }}</p>
+      <p><strong>Withdrawals:</strong> {{ p.withdrawals }}</p>
+      <p><strong>Support:</strong> {{ p.support }}</p>
+      <div class="plan-explanation" style="margin:0.7em 0 1em 0;background:#f8fafc;padding:0.8em 1em;border-radius:8px;">
+        <strong>About this plan:</strong>
+        <span>
+          {% if p.explanation %}
+            {{ p.explanation }}
+          {% else %}
+            {{ p.desc }}
+          {% endif %}
+        </span>
+      </div>
+      {% if p.features %}
+        <ul class="plan-features" style="margin-bottom:0.7em;">
+          {% for feat in p.features %}
+            <li>✔ {{ feat }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <div class="plan-actions" style="margin-top:1em;display:flex;gap:8px;">
+        {% if current_user.is_authenticated %}
+          <a class="btn" href="{{ url_for('plan_detail', plan_id=p.id) }}">Choose</a>
+        {% else %}
+          <a class="btn" href="{{ url_for('signup') }}">Choose</a>
+        {% endif %}
+        <a class="btn btn-secondary" href="{{ url_for('plan_detail', plan_id=p.id) }}" aria-label="View details for {{ p.name }}">Details</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+// Plan details modal logic (example: loads static info, can be extended for AJAX)
+document.addEventListener('DOMContentLoaded', function() {
+  var modal = document.getElementById('plan-modal');
+  var modalBody = document.getElementById('plan-modal-body');
+  var closeBtn = document.getElementById('close-plan-modal');
+  document.querySelectorAll('.plan-details-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var planId = btn.getAttribute('data-plan');
+      var planCard = btn.closest('.plan-card');
+      // Modal logic removed; details now link to plan page
+      modal.style.display = 'flex';
+      closeBtn.focus();
+    });
+  });
+  closeBtn.addEventListener('click', function() {
+    modal.style.display = 'none';
+  });
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) modal.style.display = 'none';
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') modal.style.display = 'none';
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.plans-faq .faq-question').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+      var ans = document.getElementById(btn.getAttribute('aria-controls'));
+      if (ans) ans.style.display = expanded ? 'none' : 'block';
+    });
+    btn.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') btn.click();
+    });
+  });
+
+  // Plans sort (client-side, demo only)
+  var sortSelect = document.getElementById('plans-sort');
+  var plansContainer = document.querySelector('.plans');
+  if (sortSelect && plansContainer) {
+    sortSelect.addEventListener('change', function() {
+      var cards = Array.from(plansContainer.children);
+      if (sortSelect.value === 'min') {
+        cards.sort(function(a, b) {
+          return parseFloat(a.querySelector('.price').textContent.replace(/[^\d.]/g, '')) - parseFloat(b.querySelector('.price').textContent.replace(/[^\d.]/g, ''));
+        });
+      } else if (sortSelect.value === 'roi') {
+        cards.sort(function(a, b) {
+          return parseFloat(b.querySelector('.roi').textContent.replace(/[^\d.]/g, '')) - parseFloat(a.querySelector('.roi').textContent.replace(/[^\d.]/g, ''));
+        });
+      } else if (sortSelect.value === 'duration') {
+        cards.sort(function(a, b) {
+          return (a.textContent.match(/\d+\s*days?/)||['9999'])[0].replace(/\D/g,'') - (b.textContent.match(/\d+\s*days?/)||['9999'])[0].replace(/\D/g,'');
+        });
+      }
+      cards.forEach(function(card) { plansContainer.appendChild(card); });
+    });
+  }
+
+  // Back to top button
+  var backToTop = document.createElement('button');
+  backToTop.id = 'plans-back-to-top';
+  backToTop.className = 'back-to-top';
+  backToTop.textContent = '↑';
+  backToTop.title = 'Back to top';
+  backToTop.style.display = 'none';
+  backToTop.style.position = 'fixed';
+  backToTop.style.bottom = '2em';
+  backToTop.style.right = '2em';
+  backToTop.style.zIndex = '1000';
+  document.body.appendChild(backToTop);
+  window.addEventListener('scroll', function() {
+    backToTop.style.display = window.scrollY > 300 ? 'block' : 'none';
+  });
+  backToTop.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+</script>
+{% endblock %}
+<section class="plans-faq" aria-label="Plans FAQ" style="margin-bottom:2.5em;">
+  <h3 style="display:flex;align-items:center;gap:0.7em;">
+    <img src="{{ url_for('static', filename='img/faq-illustration.svg') }}" alt="FAQ illustration" style="max-width:32px;width:100%;height:auto;vertical-align:middle;">
+    Plans FAQ
+  </h3>
+  <div class="faq-list">
+    {% for f in plans_faqs %}
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" id="faq-question-{{ loop.index }}">{{ f.q }}</button>
+        <div class="faq-answer" id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-question-{{ loop.index }}" style="display:none;">
+          <p>{{ f.a }}</p>
+        </div>
+      </div>
+    {% else %}
+      <div class="faq-item"><p>No FAQs yet. See our <a href="{{ url_for('faq') }}">full FAQ</a>.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="plans-testimonials" aria-label="Plan Testimonials" style="margin-bottom:2.5em;">
+  <h3 style="display:flex;align-items:center;gap:0.7em;">
+    <img src="{{ url_for('static', filename='img/profile-illustration.svg') }}" alt="Testimonial illustration" style="max-width:32px;width:100%;height:auto;vertical-align:middle;">
+    What Our Investors Say
+  </h3>
+  <div class="testimonial-list">
+    {% for t in plans_testimonials %}
+      <div class="testimonial">
+        <p>“{{ t.text }}”</p>
+        <span class="testimonial-user">— {{ t.user }}</span>
+      </div>
+    {% else %}
+      <div class="testimonial"><p>No testimonials yet.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Plan Details Modal -->
+<div id="plan-modal" class="modal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.5);z-index:2000;align-items:center;justify-content:center;">
+  <div class="modal-content" style="background:#fff;padding:2em;max-width:400px;margin:auto;position:relative;" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <button id="close-plan-modal" aria-label="Close" style="position:absolute;top:1em;right:1em;">&times;</button>
+    <div id="plan-modal-body">
+      <!-- Plan details will be loaded here -->
+    </div>
+  </div>
+</div>

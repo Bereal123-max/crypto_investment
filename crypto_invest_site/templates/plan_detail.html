@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Plan Details{% endblock %}
+{% block content %}
+<div class="container" style="max-width:600px;margin:2em auto 0 auto;">
+  <div style="text-align:center;margin-bottom:1.5em;">
+    <img src="{{ url_for('static', filename='img/hero-crypto.svg') }}" alt="Plan details illustration" style="max-width:120px;width:100%;height:auto;">
+  </div>
+  <div class="plan-detail-card" style="background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(43,108,176,0.08);padding:2.5em 2em 2em 2em;">
+    <h2 style="margin-top:0;">{{ plan.name }} Plan</h2>
+    <p class="price"><strong>Minimum Investment:</strong> {{ plan.min }}</p>
+    <p class="roi"><strong>ROI:</strong> {{ plan.roi }}</p>
+    <p><strong>Duration:</strong> {{ plan.duration }}</p>
+    <p><strong>Withdrawals:</strong> {{ plan.withdrawals or 'See plan terms' }}</p>
+    <p><strong>Support:</strong> {{ plan.support or 'Standard' }}</p>
+    <div class="plan-explanation" style="margin:1em 0 2em 0;background:#f8fafc;padding:1em 1.2em;border-radius:8px;">
+      <strong>About this plan:</strong>
+      <span>
+        {% if plan.name == 'Starter' %}
+          The Starter Plan is designed for newcomers to crypto investing. With a low minimum investment and no lockup period, you can explore the world of digital assets with minimal risk. Enjoy automated reinvestment and basic support as you learn the ropes. This plan is perfect for those who want to dip their toes into crypto without committing large sums or complex strategies.
+        {% elif plan.name == 'Growth' %}
+          The Growth Plan is ideal for investors seeking a balanced approach. Your portfolio is diversified across top-performing altcoins, with regular rebalancing to optimize returns. Monthly performance reports keep you informed, while priority support ensures your questions are answered quickly. This plan is for those ready to grow their wealth with a hands-off, data-driven strategy.
+        {% elif plan.name == 'Pro' %}
+          The Pro Plan is built for experienced investors who want to maximize returns through active trading and advanced analytics. Benefit from a personal account manager, real-time signal alerts, and access to exclusive market insights. This plan leverages sophisticated trading strategies and risk management to help you stay ahead in the fast-moving crypto market.
+        {% else %}
+          {{ plan.explanation or plan.desc }}
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="plan-who-for" style="margin-bottom:1.2em;">
+      <strong>Who is this for?</strong>
+      <ul>
+        {% if plan.name == 'Starter' %}
+          <li>Crypto beginners and first-time investors</li>
+          <li>Those who want to start small and learn</li>
+          <li>Investors seeking flexibility and no lockup</li>
+        {% elif plan.name == 'Growth' %}
+          <li>Investors with some crypto experience</li>
+          <li>Those looking for steady, diversified growth</li>
+          <li>People who want automated, hands-off investing</li>
+        {% elif plan.name == 'Pro' %}
+          <li>Experienced crypto investors and traders</li>
+          <li>Those seeking higher returns and advanced tools</li>
+          <li>Investors comfortable with higher risk and active management</li>
+        {% else %}
+          <li>See plan features for more details.</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="plan-how-works" style="margin-bottom:1.2em;background:#f0f8ff;padding:1em 1.2em;border-radius:8px;">
+      <strong>How it works:</strong>
+      <ul>
+        {% if plan.name == 'Starter' %}
+          <li>Deposit your chosen amount (as low as {{ plan.min }})</li>
+          <li>Funds are allocated to a curated basket of major cryptocurrencies</li>
+          <li>Automatic reinvestment of returns</li>
+          <li>Withdraw anytime with no penalties</li>
+        {% elif plan.name == 'Growth' %}
+          <li>Deposit funds to access a diversified altcoin portfolio</li>
+          <li>Portfolio is rebalanced monthly based on market trends</li>
+          <li>Receive detailed monthly performance reports</li>
+          <li>Withdrawals allowed at the end of each month</li>
+        {% elif plan.name == 'Pro' %}
+          <li>Deposit funds for active management by our expert team</li>
+          <li>Advanced trading strategies and real-time market analysis</li>
+          <li>Personal account manager provides tailored advice</li>
+          <li>Signal alerts and exclusive insights delivered to you</li>
+          <li>Withdrawals processed on request (see terms)</li>
+        {% else %}
+          <li>See plan features for more details.</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="plan-risks" style="margin-bottom:1.5em;background:#fff3cd;padding:1em 1.2em;border-radius:8px;">
+      <strong>Risks & Considerations:</strong>
+      <ul>
+        {% if plan.name == 'Starter' %}
+          <li>Crypto markets are volatile; returns are not guaranteed</li>
+          <li>Best for learning, not for maximizing returns</li>
+        {% elif plan.name == 'Growth' %}
+          <li>Altcoins can be more volatile than major coins</li>
+          <li>Returns may fluctuate month to month</li>
+        {% elif plan.name == 'Pro' %}
+          <li>Active trading involves higher risk and potential for loss</li>
+          <li>Not suitable for risk-averse investors</li>
+        {% else %}
+          <li>All investments carry risk. Please review plan terms.</li>
+        {% endif %}
+      </ul>
+    </div>
+    {% if plan.features %}
+      <div style="margin-bottom:1em;">
+        <strong>Features:</strong>
+        <ul class="plan-features">
+          {% for feat in plan.features %}
+            <li>{{ feat }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    <div class="plan-benefits" style="margin-bottom:1.5em;">
+      <strong>Benefits:</strong>
+      <ul>
+        {% if plan.name == 'Starter' %}
+          <li>Perfect for beginners and those new to crypto investing.</li>
+          <li>Low minimum investment and no lockup period.</li>
+          <li>Basic support and automatic reinvestment options.</li>
+        {% elif plan.name == 'Growth' %}
+          <li>Diversified altcoin portfolio for higher growth potential.</li>
+          <li>Portfolio rebalancing and monthly performance reports.</li>
+          <li>Priority support for faster assistance.</li>
+        {% elif plan.name == 'Pro' %}
+          <li>Active trading strategies and advanced analytics.</li>
+          <li>Personal account manager and signal alerts.</li>
+          <li>Best for experienced investors seeking higher returns.</li>
+        {% else %}
+          <li>See plan features for more details.</li>
+        {% endif %}
+      </ul>
+    </div>
+    <div class="plan-actions" style="display:flex;gap:12px;">
+      {% if current_user.is_authenticated %}
+        <form method="get" action="{{ url_for('invest', plan_id=plan.id) }}" style="display:inline;">
+          <button class="btn" type="submit">Choose This Plan</button>
+        </form>
+      {% else %}
+        <a class="btn" href="{{ url_for('signup') }}">Sign Up to Invest</a>
+        <a class="btn btn-secondary" href="{{ url_for('login') }}">Log In</a>
+      {% endif %}
+      <a class="btn btn-secondary" href="{{ url_for('plans') }}">Back to Plans</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

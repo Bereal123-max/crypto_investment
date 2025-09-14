@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="contact-section" style="max-width:700px;margin:2.5em auto 0 auto;background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(43,108,176,0.10);padding:2.5em 2.2em 2.2em 2.2em;">
+  <div style="display:flex;align-items:center;gap:1.5em;margin-bottom:2em;flex-wrap:wrap;">
+    <img src="{{ url_for('static', filename='img/contact-illustration.svg') }}" alt="Contact illustration" style="max-width:120px;width:100%;height:auto;">
+    <h2 style="font-size:2em;font-weight:700;margin-bottom:0;">Contact Us</h2>
+  </div>
+  <div class="contact-info" style="margin-bottom:2em;display:flex;gap:2em;flex-wrap:wrap;align-items:flex-start;">
+    <div style="flex:1;min-width:220px;">
+      <div class="contact-map" style="margin-bottom:1.2em;">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.835434509374!2d144.9537353153169!3d-37.81627977975171!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad65d43f1f0b1b1%3A0x5045675218ce6e0!2s123%20Crypto%20Lane%2C%20Block%20City!5e0!3m2!1sen!2sus!4v1699999999999!5m2!1sen!2sus"
+          width="100%" height="180" style="border:0;border-radius:8px;box-shadow:0 1px 4px rgba(43,108,176,0.08);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          title="CryptoInvest Location"></iframe>
+      </div>
+      <div style="margin-bottom:0.7em;"><strong>Email:</strong> <a href="mailto:info@cryptoinvest.com">info@cryptoinvest.com</a></div>
+      <div style="margin-bottom:0.7em;"><strong>Phone:</strong> <a href="tel:+1234567890">+1 234 567 890</a></div>
+      <div style="margin-bottom:0.7em;"><strong>Address:</strong> 123 Crypto Lane, Block City, BC 12345</div>
+      <div class="contact-social" style="margin-top:1em;display:flex;gap:1em;">
+        <a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="Twitter">Twitter</a>
+        <a href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook">Facebook</a>
+        <a href="mailto:info@cryptoinvest.com" aria-label="Email">Email</a>
+      </div>
+    </div>
+    <form method="post" class="contact-form" autocomplete="on" style="flex:2;min-width:260px;max-width:400px;">
+      <div id="contact-loading" class="loading-spinner" style="display:none;margin-bottom:1em;">
+        <div class="spinner"></div>
+        <span>Sending...</span>
+      </div>
+      {% if confirmation_message %}
+        <div class="form-confirmation" aria-live="polite">{{ confirmation_message }}</div>
+      {% endif %}
+      {% if error_message %}
+        <div class="form-error-message" aria-live="assertive">{{ error_message }}</div>
+      {% endif %}
+      <!-- Honeypot field for bots (hidden from users) -->
+      <div style="display:none;">
+        <label>Leave this field empty
+          <input type="text" name="website" tabindex="-1" autocomplete="off">
+        </label>
+      </div>
+      <!-- Simple math question for anti-spam -->
+      <div style="margin-bottom:1em;">
+        <label for="antispam" style="font-weight:500;">What is 3 + 4? (anti-spam)</label>
+        <input id="antispam" type="text" name="antispam" required pattern="7" maxlength="2" placeholder="Your answer" aria-required="true" aria-label="Anti-spam question: What is 3 plus 4?">
+        <span class="form-hint">Required. Please answer the question.</span>
+        <span class="form-error" aria-live="polite"></span>
+      </div>
+      <div style="margin-bottom:1em;">
+        <label for="name" style="font-weight:500;">Name</label>
+        <input id="name" type="text" name="name" required maxlength="50" placeholder="Your full name" aria-required="true" aria-label="Full name">
+        <span class="form-hint">Required. Max 50 characters.</span>
+        <span class="form-error" aria-live="polite"></span>
+      </div>
+      <div style="margin-bottom:1em;">
+        <label for="email" style="font-weight:500;">Email</label>
+        <input id="email" type="email" name="email" required maxlength="100" placeholder="you@email.com" aria-required="true" aria-label="Email address">
+        <span class="form-hint">Required. We'll never share your email.</span>
+        <span class="form-error" aria-live="polite"></span>
+      </div>
+      <div style="margin-bottom:1em;">
+        <label for="phone" style="font-weight:500;">Phone</label>
+        <input id="phone" type="tel" name="phone" maxlength="20" pattern="[0-9\-\+\s\(\)]*" placeholder="Optional" aria-label="Phone number">
+        <span class="form-hint">Optional. Digits, spaces, +, - allowed.</span>
+        <span class="form-error" aria-live="polite"></span>
+      </div>
+      <div style="margin-bottom:1em;">
+        <label for="subject" style="font-weight:500;">Subject</label>
+        <input id="subject" type="text" name="subject" maxlength="100" placeholder="Subject" aria-label="Subject">
+        <span class="form-hint">Optional. Max 100 characters.</span>
+        <span class="form-error" aria-live="polite"></span>
+      </div>
+      <div style="margin-bottom:1em;">
+        <label for="inquiry_type" style="font-weight:500;">Inquiry Type</label>
+        <select id="inquiry_type" name="inquiry_type" required aria-required="true" aria-label="Inquiry type">
+          <option value="">Select type</option>
+          <option value="support">Support</option>
+          <option value="feedback">Feedback</option>
+          <option value="business">Business</option>
+          <option value="other">Other</option>
+        </select>
+        <span class="form-hint">Required. Please select the type of inquiry.</span>
+        <span class="form-error" aria-live="polite"></span>
+      </div>
+      <div style="margin-bottom:1.2em;">
+        <label for="message" style="font-weight:500;">Message</label>
+        <textarea id="message" name="message" rows="5" required maxlength="1000" placeholder="How can we help you?" aria-required="true" aria-label="Message"></textarea>
+        <span class="form-hint">Required. Max 1000 characters.</span>
+        <span class="form-error" aria-live="polite"></span>
+      </div>
+      <button class="btn" type="submit" style="width:100%;font-size:1.1em;">Send</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+// Example: Show loading spinner on form submit
+document.addEventListener('DOMContentLoaded', function() {
+  var form = document.querySelector('.contact-form');
+  if (form) {
+    form.addEventListener('submit', function() {
+      var spinner = document.getElementById('contact-loading');
+      if (spinner) spinner.style.display = 'block';
+    });
+  }
+});
+</script>
+{% endblock %}
